@@ -1,0 +1,23 @@
+name: Code review
+
+# The Action only reads the run's own event and asks Mistral to review; the review report
+# is posted by the Mistral workflow's GitHub token, so this workflow needs no permissions.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The local action is read from the workspace, so the repo must be checked out first.
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/code-review
+        with:
+          mistral-api-key: ${{ secrets.MISTRAL_API_KEY }}
