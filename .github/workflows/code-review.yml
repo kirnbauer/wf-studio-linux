@@ -1,7 +1,7 @@
 name: Code review
 
 # The Action only reads the run's own event and asks Mistral to review; the review report
-# is posted by the Mistral workflow's GitHub token, so this workflow needs no permissions.
+# is posted by the Mistral workflow's GitHub token, so this workflow needs no write permissions.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
@@ -13,11 +13,21 @@ permissions:
 
 jobs:
   review:
+    # Skip ordinary comments before a runner starts: only a /review comment on a pull request,
+    # by someone with a role on the repository, asks for a review. The Action checks the same
+    # conditions exactly; this is a cheap pre-filter.
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review') &&
+       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       # The local action is read from the workspace, so the repo must be checked out first.
+      # Nothing here pushes, so the token is not left in .git/config.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/code-review
         with:
           mistral-api-key: ${{ secrets.MISTRAL_API_KEY }}
