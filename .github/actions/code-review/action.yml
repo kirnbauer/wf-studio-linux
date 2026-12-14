@@ -1,8 +1,8 @@
 name: "Mistral code review"
 description: >-
   Start the Mistral code-review workflow for the pull request event this run received. The
-  workflow fetches the diff, reviews it with three specialized agents, and posts the
-  consolidated report as a PR comment.
+  workflow reviews the pull request with tool-using review agents, verifies their findings and
+  posts one GitHub review; `/ask <question>` comments get an answer.
 
 inputs:
   mistral-api-key:
